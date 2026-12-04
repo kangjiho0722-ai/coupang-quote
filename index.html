@@ -430,7 +430,7 @@
     calc();
     if(digits(qty.value) && last.q<MIN_QTY) return fail("진행 희망 수량은 10건 이상 입력해 주세요.", qty);
     if(!$("q-agree").checked) return fail("개인정보 수집·이용에 동의해 주세요.", $("q-agree"));
-    if(form.website.value) return done();
+    if(form.website.value) return showDone();
 
     var hasQ = last.q>=MIN_QTY;
     var payload = { company:company, name:name, email:email, inquiry_type:type, phone:phone.value.trim(), product_url:u,
@@ -445,9 +445,12 @@
       .catch(function(){ btn.disabled=false; btn.innerHTML='비공개 문의로 접수하기 <span class="arrow">↗</span>'; fail("전송에 실패했습니다. 잠시 후 다시 시도하거나 카카오톡 채널로 보내주세요."); });
   });
   function fail(msg, el){ status.className="f-status err"; status.textContent=msg; if(el) el.focus(); }
+  function showDone(){
+    form.style.display="none"; var d=$("quoteDone"); d.style.display="block"; d.scrollIntoView({behavior:"smooth",block:"center"});
+  }
   function done(){
     try{ gtag('event','conversion',{ 'send_to': CONVERSION_LEAD, 'value': 1.0, 'currency': 'KRW' }); }catch(e){}
-    form.style.display="none"; var d=$("quoteDone"); d.style.display="block"; d.scrollIntoView({behavior:"smooth",block:"center"});
+    showDone();
   }
 })();
 </script>
