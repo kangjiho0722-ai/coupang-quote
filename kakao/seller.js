@@ -5,7 +5,7 @@
   const pixelId='8733612881750083704';
   const form=document.querySelector('#seller-form');
   const field=id=>document.getElementById(id);
-  const send=field('send'),phone=field('phone'),notice=field('notice');
+  const send=field('send'),name=field('name'),company=field('company'),position=field('position'),phone=field('phone'),notice=field('notice');
   let sending=null, retry=null, complete=false, pixel=null, delivered=false;
   const live=location.origin+location.pathname===root;
   function reportLead() {
@@ -78,23 +78,26 @@
     e.preventDefault();
     if (sending||complete) return;
     notice.hidden=true;
-    const stage=form.elements.stage.value;
     if (form.elements.website.value) return error('입력 내용을 확인해주세요.');
-    if (!stage) return error('현재 판매 단계를 선택해 주세요.',form.elements.stage[0]);
+    const nameVal=name.value.trim();
+    const companyVal=company.value.trim();
+    const positionVal=position.value.trim();
+    if (!nameVal) return error('성함을 입력해 주세요.',name);
+    if (!companyVal) return error('상호를 입력해 주세요.',company);
+    if (!positionVal) return error('직함을 입력해 주세요.',position);
     const tel=digits(phone.value);
     if (!/^01(?:0\d{8}|[16789]\d{7,8})$/.test(tel) || /0{7}$/.test(tel)) return error('연락받을 휴대전화 번호를 확인해 주세요.',phone);
     if (!field('agree').checked) return error('상담 신청을 위해 개인정보 수집·이용에 동의해 주세요.',field('agree'));
-    const amount=field('amount').value || '상담 후 결정';
     const q=new URLSearchParams(location.search);
     const utm=new URLSearchParams();
-    for(const name of ['utm_source','utm_medium','utm_campaign','utm_content']){
-      const value=q.get(name);
-      if (value && /^[a-zA-Z0-9_-]{1,80}$/.test(value)) utm.set(name,value);
+    for(const key of ['utm_source','utm_medium','utm_campaign','utm_content']){
+      const value=q.get(key);
+      if (value && /^[a-zA-Z0-9_-]{1,80}$/.test(value)) utm.set(key,value);
     }
     const data={
-      company:'',name:'',email:'',product_url:'',quantity:'',
+      company:companyVal,name:nameVal,email:'',product_url:'',quantity:'',
       phone:tel,inquiry_type:'카카오 웹랜딩 판매자 상담',
-      message:'[카카오 비즈보드] 첫 진행 100건 운영비 무료 상담\n판매 단계 '+stage+'\n희망 수량 '+amount,
+      message:'[카카오 비즈보드] 첫 진행 100건 운영비 무료 상담\n직함: '+positionVal,
       page:root,utm:utm.toString(),ua:navigator.userAgent.slice(0,500),
       seller_confirmed:true,privacy_consent:true,website:''
     };
