@@ -29,7 +29,7 @@
   if (live) {
     const script=document.createElement('script');
     script.async=true;
-    script.src='https://t1.daumcdn.net/kas/static/kp.js';
+    script.src='https://t1.kakaocdn.net/kas/static/kp.js';
     script.onload=()=>{
       try { pixel=window.kakaoPixel(pixelId); pixel.pageView(); } catch (_) {}
       if (complete || pendingLead) fireParticipationOnce();
