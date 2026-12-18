@@ -157,7 +157,6 @@
   modal.addEventListener('click',e=>{ if (e.target===modal) closeKakaoModal(); });
   document.addEventListener('keydown',e=>{ if (e.key==='Escape' && !modal.hidden) closeKakaoModal(); });
   modalConfirm.addEventListener('click',()=>{
-    fireParticipationOnce();
     closeKakaoModal();
     window.open(kakaoChatUrl,'_blank','noopener,noreferrer');
   });
