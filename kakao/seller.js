@@ -4,35 +4,64 @@
   const endpoint='https://script.google.com/macros/s/AKfycbyrujDGnFT3YhI8Y1ke4a5W6g66fcdrweNO_PfN9I-ugaps102YpKqnOF1XObbS7wPfuw/exec';
   const kakaoChatUrl='https://pf.kakao.com/_bKAxeG/chat';
   const pixelId='8733612881750083704';
-  const pixelGuardKey='cq_kakao_participation_sent_v1';
+  const pixelGuardKey='cq_kakao_participation_receipt_v2';
+  const kclidKey='cq_kakao_kclid_v1';
   const form=document.querySelector('#seller-form');
   const field=id=>document.getElementById(id);
   const send=field('send'),name=field('name'),phone=field('phone'),notice=field('notice');
   const modal=field('kakao-modal'),modalConfirm=field('kakao-confirm'),modalCancel=field('kakao-cancel');
-  let sending=null, retry=null, complete=false, pixel=null, delivered=false, pendingLead=false, lastTrigger=null;
-  const live=location.origin+location.pathname===root;
+  let sending=null, retry=null, complete=false, pixel=null, deliveredReceipt=null, pendingReceipt=null, lastTrigger=null;
+  const live=location.origin==='https://kangjiho0722-ai.github.io' && location.pathname.startsWith('/coupang-quote/kakao');
 
-  function hasSessionLead() {
-    try { return sessionStorage.getItem(pixelGuardKey)==='1'; } catch (_) { return false; }
+  function captureKclid() {
+    try {
+      const q=new URLSearchParams(location.search);
+      const fromUrl=q.get('kclid');
+      if (fromUrl && /^[a-zA-Z0-9._-]{4,160}$/.test(fromUrl)) {
+        sessionStorage.setItem(kclidKey,fromUrl);
+        return fromUrl;
+      }
+      return sessionStorage.getItem(kclidKey)||'';
+    } catch (_) { return ''; }
   }
-  function markSessionLead() {
-    try { sessionStorage.setItem(pixelGuardKey,'1'); } catch (_) {}
+  const capturedKclid=captureKclid();
+
+  function hasSentReceipt(receipt) {
+    try { return Boolean(receipt) && sessionStorage.getItem(pixelGuardKey)===receipt; } catch (_) { return false; }
   }
-  function fireParticipationOnce() {
-    if (delivered || hasSessionLead()) return;
-    if (!pixel) { pendingLead=true; return; }
-    delivered=true;
-    pendingLead=false;
-    markSessionLead();
+  function markSentReceipt(receipt) {
+    try { if (receipt) sessionStorage.setItem(pixelGuardKey,receipt); } catch (_) {}
+  }
+  function initPixel() {
+    if (!live) return false;
+    if (pixel) return true;
+    if (typeof window.kakaoPixel==='function') {
+      try {
+        pixel=window.kakaoPixel(pixelId);
+        if (!window.__cqKakaoPageViewSent) {
+          pixel.pageView();
+          window.__cqKakaoPageViewSent=true;
+        }
+        return true;
+      } catch (_) {}
+    }
+    return false;
+  }
+  function fireParticipationOnce(receipt) {
+    if (!live) return;
+    if (deliveredReceipt===receipt || hasSentReceipt(receipt)) return;
+    if (!initPixel()) { pendingReceipt=receipt; return; }
+    deliveredReceipt=receipt;
+    pendingReceipt=null;
+    markSentReceipt(receipt);
     try { pixel.participation(); } catch (_) { /* A blocked pixel cannot undo a saved request. */ }
   }
-  if (live) {
+  if (live && !initPixel()) {
     const script=document.createElement('script');
     script.async=true;
     script.src='https://t1.kakaocdn.net/kas/static/kp.js';
     script.onload=()=>{
-      try { pixel=window.kakaoPixel(pixelId); pixel.pageView(); } catch (_) {}
-      if (complete || pendingLead) fireParticipationOnce();
+      if (initPixel() && (complete || pendingReceipt)) fireParticipationOnce(pendingReceipt||'submitted');
     };
     document.head.append(script);
   }
@@ -88,7 +117,7 @@
     field('entry').hidden=true;
     field('done').hidden=false;
     field('done').focus();
-    fireParticipationOnce();
+    fireParticipationOnce(value.receipt);
   });
 
   form.addEventListener('submit',e=>{
@@ -109,10 +138,12 @@
       const value=q.get(key);
       if (value && /^[a-zA-Z0-9_-]{1,80}$/.test(value)) utm.set(key,value);
     }
+    const kclidVal=captureKclid()||capturedKclid;
+    if (kclidVal) utm.set('kclid',kclidVal);
     const data={
       company:'미기재(카카오웹)',name:nameVal,email:'',product_url:'',quantity:'',
       phone:tel,inquiry_type:'카카오 웹랜딩 판매자 상담',
-      message:'[카카오 비즈보드] 첫 진행 후기 100건 운영비 0원 상담\n판매 상태: '+stageVal,
+      message:'[카카오 비즈보드] 첫 진행 100건 운영비 무료 상담\n직함: '+stageVal,
       page:root,utm:utm.toString(),ua:navigator.userAgent.slice(0,500),
       seller_confirmed:true,privacy_consent:true,website:''
     };
@@ -156,6 +187,12 @@
   modalCancel.addEventListener('click',closeKakaoModal);
   modal.addEventListener('click',e=>{ if (e.target===modal) closeKakaoModal(); });
   document.addEventListener('keydown',e=>{ if (e.key==='Escape' && !modal.hidden) closeKakaoModal(); });
+  const mobileApply=field('mobile-apply-cta');
+  if (mobileApply) {
+    mobileApply.addEventListener('click',()=>{
+      setTimeout(()=>{ if (!complete && name) name.focus({preventScroll:true}); }, 250);
+    });
+  }
   modalConfirm.addEventListener('click',()=>{
     closeKakaoModal();
     window.open(kakaoChatUrl,'_blank','noopener,noreferrer');

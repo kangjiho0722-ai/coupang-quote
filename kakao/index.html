@@ -10,11 +10,22 @@
 <title>쿠팡후기단 · 첫 진행 후기 100건 운영비 0원 | 바보들이만든광고회사</title>
 <meta name="description" content="쿠팡 판매자 전용 쿠팡후기단. 첫 진행 후기 100건 운영비 0원, 이후 건당 1,000원~1,500원, 전국발송 택배비 2,000원 투명 공개. 30초 간단 접수.">
 <meta property="og:title" content="쿠팡후기단 · 첫 진행 후기 100건 운영비 0원">
-<meta property="og:description" content="키워드 검색 구매후기 100건으로 초기 노출과 순위 상승까지 직접 경험해 보세요. 약정·위약금 0원.">
+<meta property="og:description" content="키워드 검색 구매후기 100건으로 초기 노출과 구매 전환까지 직접 경험해 보세요. 약정·위약금 0원.">
 <meta property="og:image" content="https://kangjiho0722-ai.github.io/coupang-quote/kakao/box.png">
 <meta property="og:type" content="website">
 <link rel="icon" href="box.png">
 <link rel="stylesheet" href="seller.css">
+<script charset="UTF-8" src="https://t1.kakaocdn.net/kas/static/kp.js"></script>
+<script>
+if (location.origin === 'https://kangjiho0722-ai.github.io' && location.pathname.startsWith('/coupang-quote/kakao')) {
+  try {
+    if (typeof window.kakaoPixel === 'function') {
+      window.kakaoPixel('8733612881750083704').pageView();
+      window.__cqKakaoPageViewSent = true;
+    }
+  } catch (_) {}
+}
+</script>
 <script defer src="seller.js"></script>
 </head>
 <body>
@@ -30,7 +41,7 @@
     <div class="copy">
       <p class="kicker">쿠팡 판매자 전용 · 쿠팡후기단</p>
       <h1 id="title">첫 진행 후기 100건<br><em>운영비 0원</em></h1>
-      <p class="subcopy">키워드 검색 구매후기 100건으로 초기 노출과 순위 상승까지 직접 경험해 보세요.</p>
+      <p class="subcopy">키워드 검색 구매후기 100건으로 초기 노출과 구매 전환까지 직접 경험해 보세요.</p>
     </div>
     <img class="box" src="box.png" alt="" width="320" height="222" fetchpriority="high">
     <ul class="benefits" aria-label="투명 단가 및 핵심 안심 조건">
@@ -99,8 +110,8 @@
       </form>
 
       <div class="alt-cta">
-        <button type="button" class="chat-trigger" data-kakao-trigger="card">
-          <span class="chat-dot" aria-hidden="true">💬</span>카카오톡 1:1 상담
+        <button type="button" class="chat-subtle" data-kakao-trigger="card">
+          폼 입력이 어려우신가요? <span>카카오톡 1:1 문의</span>
         </button>
       </div>
     </div>
@@ -141,9 +152,8 @@
   </div>
 </footer>
 
-<div class="mobile-bar" role="region" aria-label="빠른 신청 및 상담">
-  <a class="bar-apply" href="#application">무료 100건 신청</a>
-  <button type="button" class="bar-chat" data-kakao-trigger="sticky">카카오톡 1:1 상담</button>
+<div class="mobile-bar" role="region" aria-label="빠른 신청">
+  <a class="bar-apply" href="#application" id="mobile-apply-cta">첫 후기 100건 무료 신청하기 →</a>
 </div>
 
 <div id="kakao-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="kakao-modal-title">

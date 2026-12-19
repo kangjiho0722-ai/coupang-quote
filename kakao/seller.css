@@ -58,7 +58,10 @@ input[type=text]::placeholder,input[type=tel]::placeholder{color:#75849e}
 #send:disabled{cursor:progress;opacity:.72}
 #send span{font-size:21px;line-height:1}
 .small{color:var(--muted);font-size:12.5px;margin-top:9px;text-align:center}
-.alt-cta{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.alt-cta{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.chat-subtle{background:none;border:0;padding:6px 8px;font-size:13px;color:var(--muted);font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.chat-subtle span{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.chat-subtle:hover span{color:var(--blue)}
 .chat-trigger,.chat{background:var(--kakao);color:var(--kakao-ink);font-size:15.5px;height:50px}
 .chat-trigger:hover,.chat:hover{filter:brightness(.96)}
 .chat-dot{font-size:16px;line-height:1}
